@@ -1,0 +1,34 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Chess",
+            "type": "gdb",
+            "request": "launch",
+            "target": "${workspaceRoot}/zig-out/bin/Chess",
+            "cwd": "${workspaceRoot}/Chess",
+            "valuesFormatting": "parseText",
+            "preLaunchTask": "build"
+        },
+
+        {
+            "name": "Forester",
+            "type": "gdb",
+            "request": "launch",
+            "target": "${workspaceRoot}/zig-out/bin/Forester",
+            "cwd": "${workspaceRoot}/Forester",
+            "valuesFormatting": "parseText",
+            "preLaunchTask": "build"
+        },
+
+        {
+            "name": "Lunar Lander",
+            "type": "gdb",
+            "request": "launch",
+            "target": "${workspaceRoot}/zig-out/bin/LunarLander",
+            "cwd": "${workspaceRoot}/LunarLander",
+            "valuesFormatting": "parseText",
+            "preLaunchTask": "build"
+        }
+    ]
+}

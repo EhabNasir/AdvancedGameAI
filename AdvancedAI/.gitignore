@@ -1,0 +1,30 @@
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userprefs
+*.ncb
+*.aps
+*.pch
+*.idb
+*.opendb
+*.tlog
+*.lastbuildstate
+Debug/
+Release/
+x64/
+x86/
+arm/
+bin/
+obj/
+*.log
+!/lib/*
+
+# NuGet
+*.nupkg
+**/packages/*
+!**/packages/build/
+
+# Zig
+/zig-out/
+/.zig-cache/
