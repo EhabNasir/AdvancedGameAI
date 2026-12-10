@@ -25,8 +25,8 @@ const int kKingScore		= 0;		//Since the king can never be removed from the board
 
 //Whether in CHECK, CHECKMATE or STALEMATE.
 const int kCheckScore		= 1;
-const int kCheckmateScore	= 1;
-const int kStalemateScore	= 1;	//Tricky one because sometimes you want this, sometimes you don't.
+const int kCheckmateScore	= 1000000;
+const int kStalemateScore	= 0;	//Tricky one because sometimes you want this, sometimes you don't.
 
 //Search depth in MiniMax Algorithm.
 const unsigned int kSearchDepth = 3u;
@@ -142,36 +142,92 @@ bool ChessPlayerAI::MakeAMove(Move move, Board* chessBoard, bool appendToHistory
 
 bool ChessPlayerAI::TakeATurn(SDL_Point, Board* currentBoard) //Clicks don't matter to the AI player so ignore them and take turn
 {
-	//TODO
-	//Code your own function - Remove this version after, it is only here to keep the game functioning for testing.
-
 	//This requests a list of the possible moves, from the board shared with the human player, for our pieces
 	std::vector<Move> availableMoves = GetAllMoveOptions(*currentBoard, mTeamColour);
 	
 	//Maximise currently returns best score, how you retrieve the best move is up to you
-	int bestScore = Maximise(*currentBoard, kSearchDepth);
+	int bestScore = INT_MIN;
+	Move bestMove = availableMoves[0];
+
+	for (const Move& move : availableMoves)
+	{
+		Board next = *currentBoard;
+		MakeAMove(move, &next);
+
+		int score = Minimise(next, static_cast<int>(kSearchDepth) - 1);
+
+		if (score > bestScore)
+		{
+			bestScore = score;
+			bestMove = move;
+		}
+	}
 
 	//SDL_Log will write to console or Visual Studio output on Release builds
 	SDL_Log("Best move scored: %i", bestScore);
 
 	//Simply play whatever is first in the list, then record to history as it will now be the opponents turn
-	return MakeAMove(availableMoves[0], currentBoard, true);
+	return MakeAMove(bestMove, currentBoard, true);
 }
 
 //--------------------------------------------------------------------------------------------------
 int ChessPlayerAI::Maximise(Board board, int depth)
 {
-	//TODO
+	if (depth == 0)
+		return ScoreTheBoard(board);
 
-	return INT_MIN;
+	std::vector<Move> moves = GetAllMoveOptions(board, mTeamColour);
+
+	if (moves.empty())
+	{
+		if (CheckForCheck(board, mTeamColour))
+			return -kCheckmateScore - depth;
+
+		return kStalemateScore;
+	}
+
+	int best = INT_MIN;
+
+	for (const Move& move : moves)
+	{
+		Board next = board;
+		MakeAMove(move, &next);
+
+		int score = Minimise(next, depth - 1);
+
+		if (score > best)
+			best = score;
+	}
+
+	return best;
 }
 
 //--------------------------------------------------------------------------------------------------
 int ChessPlayerAI::Minimise(Board board, int depth)
 {
-	//TODO
+	if (depth == 0)
+		return ScoreTheBoard(board);
 
-	return INT_MAX;
+	std::vector<Move> moves = GetAllMoveOptions(board, mOpponentColour);
+
+	if (moves.empty())
+	{
+		if (CheckForCheck(board, mOpponentColour))
+			return kCheckmateScore + depth;
+		return kStalemateScore;
+	}
+
+	int best = INT_MAX;
+	for (const Move& move : moves)
+	{
+		Board next = board;
+		MakeAMove(move, &next);
+		int score = Maximise(next, depth - 1);
+		if (score < best)
+			best = score;
+	}
+
+	return best;
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -183,12 +239,53 @@ void ChessPlayerAI::OrderMoves(Board board, vector<Move>& moves, bool highToLow)
 
 //--------------------------------------------------------------------------------------------------
 
+static int GetPieceValue(PIECE _piece)
+{
+	switch (_piece)
+	{
+		case PIECE_PAWN:   
+			return kPawnScore;
+		case PIECE_KNIGHT: 
+			return kKnightScore;
+		case PIECE_BISHOP: 
+			return kBishopScore;
+		case PIECE_ROOK:   
+			return kRookScore;
+		case PIECE_QUEEN:  
+			return kQueenScore;
+		case PIECE_KING:   
+			return kKingScore;
+		default:           
+			return 0;
+	}
+}
+
 int ChessPlayerAI::ScoreTheBoard(Board boardToScore)
 {
 	//TODO
 	//It's advised to break the scoring down into sub functions
 	//ScoreMaterial/ScorePositioning/ScoreOtherThing
-	return 0;
+	//return 0;
+
+	int score = 0;
+
+	for (int x = 0; x < kBoardDimensions; x++)
+	{
+		for (int y = 0; y < kBoardDimensions; y++)
+		{
+			const BoardPiece& p = boardToScore.currentLayout[x][y];
+			if (p.piece == PIECE_NONE)
+				continue;
+
+			if (p.colour == mTeamColour)
+				score += GetPieceValue(p.piece);
+			else
+				score -= GetPieceValue(p.piece);
+		}
+	}
+
+	return score;
+	//positive socre = good for Ai, negative = good for player
 }
 
 //--------------------------------------------------------------------------------------------------
